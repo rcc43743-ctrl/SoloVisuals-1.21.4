@@ -1,4 +1,4 @@
-name: Build SoloVisuals
+ name: Build SoloVisuals
 on:
   push:
   workflow_dispatch:
@@ -12,15 +12,8 @@ jobs:
       - name: Unzip if needed
         run: |
           if [ -f solovisuals-template-1.21.4.zip ]; then
-            unzip -o solovisuals-template-1.21.4.zip
+            unzip -o solovisuals-template-1.21.4.zip -x ".github/*"
             rm solovisuals-template-1.21.4.zip
-            if [ ! -f build.gradle ] && [ -d */ ]; then
-              SUBDIR=$(find . -maxdepth 2 -name "build.gradle" -printf "%h\n" | head -n 1)
-              if [ -n "$SUBDIR" ] && [ "$SUBDIR" != "." ]; then
-                cp -r "$SUBDIR"/* .
-                rm -rf "$SUBDIR"
-              fi
-            fi
             git config user.name "github-actions"
             git config user.email "actions@github.com"
             git add .
