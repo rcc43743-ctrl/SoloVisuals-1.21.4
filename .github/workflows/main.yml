@@ -8,7 +8,7 @@ jobs:
       - run: unzip -o solovisuals-template-1.21.4.zip -x ".github/*"
       - uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
       - run: chmod +x gradlew && ./gradlew build
       - uses: actions/upload-artifact@v4
