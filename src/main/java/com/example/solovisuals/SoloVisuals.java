@@ -22,7 +22,7 @@ public class SoloVisuals implements ClientModInitializer {
 
         TextRenderer tr = client.textRenderer;
 
-        // 1. Watermark (как в Pulse Visuals)
+        // Watermark
         int fps = client.getCurrentFps();
         int x = (int) client.player.getX();
         int y = (int) client.player.getY();
@@ -38,7 +38,7 @@ public class SoloVisuals implements ClientModInitializer {
         context.fill(wmX, wmY, wmX + wmWidth, wmY + 2, 0xFF9D4EDD);
         context.drawTextWithShadow(tr, watermark, wmX + 6, wmY + 5, 0xFFE0AAFF);
 
-        // 2. Target HUD при наведении на игрока или моба
+        // Target HUD
         if (client.crosshairTarget instanceof EntityHitResult entityHit
                 && entityHit.getEntity() instanceof LivingEntity target) {
 
