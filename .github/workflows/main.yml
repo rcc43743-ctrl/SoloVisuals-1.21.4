@@ -1,0 +1,18 @@
+yaml
+name: Unzip Template
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o solovisuals-template-1.21.4.zip
+          rm solovisuals-template-1.21.4.zip
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add .
+          git commit -m "Unzip mod template"
+          git push
