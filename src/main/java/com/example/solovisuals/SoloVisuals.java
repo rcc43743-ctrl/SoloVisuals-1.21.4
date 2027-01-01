@@ -2,12 +2,12 @@ package com.example.solovisuals;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.EntityHitResult;
 
 public class SoloVisuals implements ClientModInitializer {
 
@@ -16,34 +16,34 @@ public class SoloVisuals implements ClientModInitializer {
         HudRenderCallback.EVENT.register(this::onHudRender);
     }
 
-    private void onHudRender(DrawContext context, RenderTickCounter tickCounter) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.options.hudHidden) return;
+    private void onHudRender(GuiGraphics graphics, DeltaTracker deltaTracker) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui) return;
 
-        TextRenderer tr = client.textRenderer;
+        Font font = mc.font;
 
-        // Watermark
-        int fps = client.getCurrentFps();
-        int x = (int) client.player.getX();
-        int y = (int) client.player.getY();
-        int z = (int) client.player.getZ();
+        // 1. Watermark (как в Pulse Visuals)
+        int fps = mc.getFps();
+        int x = (int) mc.player.getX();
+        int y = (int) mc.player.getY();
+        int z = (int) mc.player.getZ();
         String watermark = "SoloVisuals §7| §f" + fps + " FPS §7| §f" + x + ", " + y + ", " + z;
 
-        int wmWidth = tr.getWidth(watermark) + 12;
+        int wmWidth = font.width(watermark) + 12;
         int wmHeight = 18;
         int wmX = 8;
         int wmY = 8;
 
-        context.fill(wmX, wmY, wmX + wmWidth, wmY + wmHeight, 0xB0101018);
-        context.fill(wmX, wmY, wmX + wmWidth, wmY + 2, 0xFF9D4EDD);
-        context.drawTextWithShadow(tr, watermark, wmX + 6, wmY + 5, 0xFFE0AAFF);
+        graphics.fill(wmX, wmY, wmX + wmWidth, wmY + wmHeight, 0xB0101018);
+        graphics.fill(wmX, wmY, wmX + wmWidth, wmY + 2, 0xFF9D4EDD);
+        graphics.drawString(font, watermark, wmX + 6, wmY + 5, 0xFFE0AAFF, true);
 
-        // Target HUD
-        if (client.crosshairTarget instanceof EntityHitResult entityHit
+        // 2. Target HUD при наведении прицела на игрока или моба
+        if (mc.hitResult instanceof EntityHitResult entityHit
                 && entityHit.getEntity() instanceof LivingEntity target) {
 
-            int screenWidth = client.getWindow().getScaledWidth();
-            int screenHeight = client.getWindow().getScaledHeight();
+            int screenWidth = graphics.guiWidth();
+            int screenHeight = graphics.guiHeight();
 
             int hudW = 120;
             int hudH = 34;
@@ -57,17 +57,17 @@ public class SoloVisuals implements ClientModInitializer {
             String name = target.getName().getString();
             String hpText = String.format("%.1f HP", hp);
 
-            context.fill(hudX, hudY, hudX + hudW, hudY + hudH, 0xB0101018);
-            context.fill(hudX, hudY, hudX + hudW, hudY + 2, 0xFFFF4D8D);
+            graphics.fill(hudX, hudY, hudX + hudW, hudY + hudH, 0xB0101018);
+            graphics.fill(hudX, hudY, hudX + hudW, hudY + 2, 0xFFFF4D8D);
 
-            context.drawTextWithShadow(tr, name, hudX + 6, hudY + 6, 0xFFFFFFFF);
-            context.drawTextWithShadow(tr, hpText, hudX + 6, hudY + 17, 0xFFFF85B3);
+            graphics.drawString(font, name, hudX + 6, hudY + 6, 0xFFFFFFFF, true);
+            graphics.drawString(font, hpText, hudX + 6, hudY + 17, 0xFFFF85B3, true);
 
             int barX = hudX + 6;
             int barY = hudY + 27;
             int barW = hudW - 12;
-            context.fill(barX, barY, barX + barW, barY + 3, 0xFF2A2A35);
-            context.fill(barX, barY, barX + (int) (barW * ratio), barY + 3, 0xFF9D4EDD);
+            graphics.fill(barX, barY, barX + barW, barY + 3, 0xFF2A2A35);
+            graphics.fill(barX, barY, barX + (int) (barW * ratio), barY + 3, 0xFF9D4EDD);
         }
     }
 }
