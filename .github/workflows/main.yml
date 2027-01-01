@@ -5,7 +5,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o solovisuals-template-1.21.4.zip -x ".github/*"
+      - run: |
+          if [ -f solovisuals-template-1.21.4.zip ]; then
+            unzip -o solovisuals-template-1.21.4.zip -x ".github/*"
+            rm solovisuals-template-1.21.4.zip
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add .
+            git commit -m "Extract mod files"
+            git push
+          fi
       - uses: actions/setup-java@v4
         with:
           java-version: '25'
