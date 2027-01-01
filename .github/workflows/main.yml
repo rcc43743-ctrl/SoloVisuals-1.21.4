@@ -1,18 +1,39 @@
-yaml
-name: Unzip Template
-on: workflow_dispatch
+name: Build SoloVisuals
+on:
+  push:
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  unzip:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          unzip -o solovisuals-template-1.21.4.zip
-          rm solovisuals-template-1.21.4.zip
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add .
-          git commit -m "Unzip mod template"
-          git push
+      - name: Unzip if needed
+        run: |
+          if [ -f solovisuals-template-1.21.4.zip ]; then
+            unzip -o solovisuals-template-1.21.4.zip
+            rm solovisuals-template-1.21.4.zip
+            if [ ! -f build.gradle ] && [ -d */ ]; then
+              SUBDIR=$(find . -maxdepth 2 -name "build.gradle" -printf "%h\n" | head -n 1)
+              if [ -n "$SUBDIR" ] && [ "$SUBDIR" != "." ]; then
+                cp -r "$SUBDIR"/* .
+                rm -rf "$SUBDIR"
+              fi
+            fi
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add .
+            git commit -m "Unzip template"
+            git push
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - run: chmod +x gradlew
+      - run: ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoloVisuals-1.21.4
+          path: build/libs/*.jar
